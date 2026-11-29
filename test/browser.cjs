@@ -135,6 +135,24 @@ const { execFileSync } = require('child_process');
   check('huffman: a broken texts.json is reported', (await page.textContent('#message')).includes("Couldn't load the texts"));
   await page.unroute('**/huffman/texts.json');
 
+  // Opened straight from a folder (file:///): ask for texts.json, then work as normal
+  const local = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  const localErrors = [];
+  local.on('pageerror', (e) => localErrors.push(String(e)));
+  await local.goto('file://' + path.resolve('huffman/index.html') + '?text=3');
+  await local.waitForSelector('#local:not([hidden])');
+  check('huffman (local file): asks for texts.json', await local.isVisible('#local-open') && !(await local.isVisible('#message')));
+  await local.setInputFiles('#local-file', path.resolve('huffman/texts.json'));
+  await local.waitForSelector('#bits .seg');
+  check('huffman (local file): texts.json loaded', (await local.$$eval('#pick option', (os) => os.length)) === N
+    && (await local.inputValue('#pick')) === String(Math.min(3, N)) && !(await local.isVisible('#local'))
+    && (await local.textContent('#bits')) === textsFile.texts[Math.min(3, N) - 1].bits);
+  await local.hover('#bits .seg:nth-of-type(1)');
+  check('huffman (local file): hover works', (await local.$$eval('#tree .leaf.lit text.word', (ts) => ts.length)) === 1);
+  await local.screenshot({ path: `${out}/huffman-local.png`, fullPage: true });
+  check('huffman (local file): no page errors', !localErrors.length, localErrors.join('\n'));
+  await local.close();
+
   check('no page errors', !errors.length, errors.join('\n'));
   fs.writeFileSync(`${out}/browser.json`, JSON.stringify(checks, null, 2));
   console.log(JSON.stringify(checks, null, 2));

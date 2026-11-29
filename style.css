@@ -115,3 +115,4 @@ a.button:hover { border-color: var(--accent); }
 .source { margin: 0 24px; min-height: 1.2em; display: flex; gap: 8px; align-items: center; }
 .source:empty { display: none; }
 #message { margin: 4px 24px; }
+.local { margin: 8px 24px; }
