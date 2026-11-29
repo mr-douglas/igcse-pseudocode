@@ -1,0 +1,162 @@
+ok  Variables, constants, input and output
+ok  Nested IF statements
+ok  CASE statement
+ok  Nested FOR loops and a 2D array
+ok  REPEAT and WHILE loops
+ok  Procedures
+ok  Functions
+ok  String operations, MOD, DIV, ROUND and RANDOM
+ok  Linear search
+ok  Bubble sort
+ok  File handling
+ok  py: student style program
+ok  py: functions, constants, while True and slicing
+ok  py: arrays and match
+ok  py: unsupported Python is flagged, not invented
+
+all passed
+8865 prefixes, 0 crashes
+ok  words "TWINKLE TWINKLE LITTLE STAR HOW I WONDER…"
+ok  words "ROW ROW ROW YOUR BOAT GENTLY DOWN THE ST…"
+ok  words "OLD MACDONALD HAD A FARM E I E I O AND O…"
+ok  words "MARY HAD A LITTLE LAMB LITTLE LAMB LITTL…"
+ok  words "TEN GREEN BOTTLES HANGING ON THE WALL TE…"
+ok  words "T H I S SPACE M E S S A G E SPACE H A S …"
+ok  words "HELLO WORLD"
+ok  words "A B"
+ok  words "A A B"
+ok  words "GO GO GO STOP GO STOP WAIT"
+ok  words "DEE HEY HEY LA LA HEY LA LA LA DEE LA LA…"
+ok  words "LOVE HEY LOVE LOVE LOVE LOVE LOVE LOVE H…"
+ok  words "LA DA DEE DA DEE LA LA LA DEE DA DA DEE …"
+ok  words "DEE LA LA LA DEE DEE HEY LA HEY HEY DEE …"
+ok  words "HEY DEE YEAH YEAH SING DEE SING HEY I YE…"
+ok  words "YEAH SING DEE DEE"
+ok  words "OH LOVE BABY OH LOVE BABY DUM DA BABY DE…"
+ok  words "HEY LOVE LA LA LA LOVE HEY LA LOVE LA LA…"
+ok  words "DUM DUM DUM DEE DUM DEE DA LA"
+ok  words "DUM DUM DEE DUM DUM DEE DA DA LA DA LA D…"
+ok  words "DEE HEY ALONG SING SING DEE DEE ALONG DU…"
+ok  words "LA HEY DEE DEE DEE DEE DEE HEY"
+ok  words "LA LA LA LA LA LA LA LA LA LA LA LA LA L…"
+ok  words "HEY LA HEY HEY LA HEY LOVE OH LOVE HEY L…"
+ok  words "SING I LOVE YEAH LOVE SING"
+ok  words "LA HEY"
+ok  words "HEY LA HEY HEY LA DUM NO DA YEAH LA LOVE…"
+ok  words "HEY LA LA LOVE LA HEY HEY HEY LOVE LA LO…"
+ok  words "LA DA"
+ok  words "HEY SING LA DEE LA NO BABY BABY LOVE NO …"
+ok  words "DEE LA LA LA HEY LA DEE LA DEE LA HEY HE…"
+ok  words "HEY HEY DA DA DUM LA LA OH OH OH HEY YEA…"
+ok  words "LA DA LOVE HEY YEAH SING DA DA DA LA NO …"
+ok  words "HEY DEE HEY LA LA DEE DEE DEE HEY DEE LA…"
+ok  words "LOVE HEY LA LOVE LA HEY LA LOVE LOVE LA …"
+ok  words "HEY HEY LA HEY"
+ok  words "DA DEE LA DA DEE LA DEE DEE DEE DA LA DA…"
+ok  words "OH LA YEAH DEE OH LOVE NO LOVE DUM SING …"
+ok  words "DEE LA DEE LA DEE LA DA LA LA DEE LA DEE…"
+ok  words "YEAH LOVE DEE HEY HEY LA LOVE DEE LA LA …"
+ok  words "DEE LOVE HEY YEAH"
+ok  words "LOVE LOVE LOVE HEY LA LOVE LA LOVE HEY L…"
+ok  words "HEY LA DEE LA LA HEY DEE LA DEE LA LA LA…"
+ok  words "DEE HEY HEY DEE HEY DEE DEE LA LA DEE"
+ok  words "HEY SING LOVE I SING LOVE I DEE YEAH DEE…"
+ok  words "YEAH DEE YEAH DA HEY DA OH DUM DEE LA LA…"
+ok  chars "Twinkle, twinkle, little star, how I won…"
+ok  chars "Mississippi"
+ok  chars "abracadabra"
+ok  chars "AAAAAAAABBBBCCD"
+ok  chars "ab"
+ok  chars "naïve café crème brûlée"
+ok  chars "Zz Yy !! ?? 12 21"
+ok  chars "😀😀😀 smile 😀"
+ok  chars " e Be e Be cBeaaac  acec  B aaaee eaB   …"
+ok  chars "cc..!b!bCceCda.Bb!c  cAeC "
+ok  chars "cedadaceddbebbacdeecebcdcdedeabdcccbaa"
+ok  chars "da"
+ok  chars "eeecaaaBBaecaaB Baa BcBceaeca acBacBc  a…"
+ok  chars "CbedA bcBB"
+ok  chars " BcaacBBeccaB BcBBea  ceceae acace"
+ok  chars "AdBbacaeAABAAbadAAcAAacabBAcaAAAabacbaed…"
+ok  chars "ce c eca aea Bcc aca BacaBeBaceaeeee eBe…"
+ok  chars "BcA  dbca  eeAaeCd AddceadAadccBdBaaeBd …"
+ok  chars " ec  BeacBeBa Bca  ecaa   eBce     cccB …"
+ok  chars "cccceaaeaecaac"
+ok  chars "becceecadeeeaacbebacdcceebecebbaaaccac"
+ok  chars "caeccaceceeaaaccae"
+ok  chars "ccdaaeBacAdABeBecacAeaAdeddceAcBeAdeaebA…"
+ok  chars "Ce"
+ok  chars "eaceeceaeaeccccaceeaeecaeeeeaccece"
+ok  chars "a c aBe  eBcaBccaca ac"
+ok  chars "  aeaaeeaeccBe"
+ok  chars "bbbbbbccbbaccabcacbbbccacc"
+
+all 74 comparisons with the Python programs and the extra checks passed
+ok  python: 46 texts written (simplify=true)
+ok  python matches website: "Twinkle, twinkle, little star,\nHow I won"
+ok  python matches website: "Mary had a little lamb,\nLittle lamb, lit"
+ok  python matches website: "Don't stop, DON'T stop! It’s “fine” — re"
+ok  python matches website: "Naïve café: CRÈME brûlée, crème!"
+ok  python matches website: "la la la la"
+ok  python matches website: "one"
+ok  python matches website: "LA"
+ok  python matches website: "HEY SING BABY OH OH LOVE LA DEE DEE LOVE"
+ok  python matches website: "HEY DEE LOVE HEY DEE YEAH HEY DEE LA DEE"
+ok  python matches website: "LA  \nLA  \nLA  \nLA  \nLA  \nLA  \nLA  \nLA  \n"
+ok  python matches website: "YEAH YEAH YEAH HEY LA HEY LA YEAH DEE HE"
+ok  python matches website: "HEY DEE DEE NO LOVE LOVE LA LA DEE OH HE"
+ok  python matches website: "DEE NO SING NO LOVE SING LOVE HEY YEAH"
+ok  python matches website: "HEY HEY LOVE HEY HEY YEAH LA YEAH LOVE L"
+ok  python matches website: "LOVE HEY LA YEAH OH NO LOVE OH NO OH HEY"
+ok  python matches website: "LA HEY HEY YEAH LA DEE LOVE HEY DEE HEY "
+ok  python matches website: "LOVE LOVE BABY DEE HEY LA NO DEE DEE SIN"
+ok  python matches website: "LA LA DEE DEE LOVE HEY DEE LA YEAH DEE H"
+ok  python matches website: "LA LA LA LA LA LA LA LA LA"
+ok  python matches website: "LA LA LA LA LA LA LA LA LA LA LA LA LA L"
+ok  python matches website: "LOVE  \nYEAH  \nDEE  \nNO  \nBABY  \nBABY  \nB"
+ok  python matches website: "LA DEE YEAH HEY YEAH YEAH LA HEY LOVE YE"
+ok  python matches website: "LA  \nLA  \nLA  \nLA  \nLA  \nLA  \nLA  \nLA  \n"
+ok  python matches website: "DEE YEAH DEE LOVE YEAH DEE LA YEAH HEY Y"
+ok  python matches website: "LA LA LA LA LA LA LA LA LA LA LA LA LA"
+ok  python matches website: "LA  \nLOVE  \nHEY  \nLOVE  \nLOVE  \nLOVE  \nH"
+ok  python matches website: "LA LA LA LA LA LA LA LA LA LA LA LA LA L"
+ok  python matches website: "LA  \nYEAH  \nYEAH  \nLA  \nYEAH  \nDEE  \nLA "
+ok  python matches website: "DEE  \nLA  \nDEE  \nYEAH  \nDEE  \nDEE  \nLA  "
+ok  python matches website: "YEAH YEAH YEAH DEE LA"
+ok  python matches website: "LA LA LA LA LA LA LA LA LA LA LA LA LA L"
+ok  python matches website: "LA LA LA LA LA LA LA LA LA LA LA LA LA"
+ok  python matches website: "YEAH OH YEAH YEAH DEE DEE SING LOVE DEE"
+ok  python matches website: "LA LA LA LA LA LA LA LA LA LA LA LA LA L"
+ok  python matches website: "NO"
+ok  python matches website: "LOVE HEY LA YEAH YEAH LOVE HEY HEY LA LA"
+ok  python matches website: "YEAH  \nYEAH  \nLOVE  \nLOVE  \nNO  \nYEAH  \n"
+ok  python matches website: "HEY HEY YEAH HEY HEY HEY LOVE HEY LA DEE"
+ok  python matches website: "HEY"
+ok  python matches website: "HEY"
+ok  python matches website: "LA LA LA LA LA LA LA LA LA LA LA LA LA L"
+ok  python matches website: "BABY LOVE LA LA HEY LOVE BABY SING OH LO"
+ok  python matches website: "NO  \nOH  \nYEAH  \nOH  \nNO  \nYEAH  \nLOVE  "
+ok  python matches website: "LA  \nBABY  \nNO  \nLOVE  \nNO  \nHEY  \nOH  \n"
+ok  python matches website: "LOVE  \nLOVE  \nLA  \nHEY  \nDEE  \nHEY  \nLOV"
+ok  python matches website: "LA LA LA LA LA"
+ok  python: 2 texts written (simplify=false)
+ok  python matches website: "Hello, hello, HELLO world"
+ok  python matches website: "T H I S SPACE M E S S A G E SPACE H A S "
+ok  texts.json: 7 texts
+ok  texts.json has only trees and bits
+ok  texts.json text 1 decodes (370 words)
+ok  texts.json text 1 is the Huffman tree of its words
+ok  texts.json text 2 decodes (127 words)
+ok  texts.json text 2 is the Huffman tree of its words
+ok  texts.json text 3 decodes (344 words)
+ok  texts.json text 3 is the Huffman tree of its words
+ok  texts.json text 4 decodes (330 words)
+ok  texts.json text 4 is the Huffman tree of its words
+ok  texts.json text 5 decodes (432 words)
+ok  texts.json text 5 is the Huffman tree of its words
+ok  texts.json text 6 decodes (156 words)
+ok  texts.json text 6 is the Huffman tree of its words
+ok  texts.json text 7 decodes (33 words)
+ok  texts.json text 7 is the Huffman tree of its words
+
+all text checks passed

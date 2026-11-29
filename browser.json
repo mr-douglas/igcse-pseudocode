@@ -1,0 +1,178 @@
+[
+  {
+    "name": "home page lists the tools",
+    "ok": true,
+    "detail": [
+      "pseudocode/",
+      "huffman/"
+    ]
+  },
+  {
+    "name": "first example converted",
+    "ok": true
+  },
+  {
+    "name": "python -> pseudocode",
+    "ok": true,
+    "detail": "DECLARE Total : INTEGER\nDECLARE i : INTEGER\n\nTotal ← 0\nFOR i ← 1 TO 5\n    Total ← Total + i\nNEXT i\nOUTPUT \"Total:\", Total"
+  },
+  {
+    "name": "typing <- becomes ←",
+    "ok": true
+  },
+  {
+    "name": "pseudocode -> python",
+    "ok": true,
+    "detail": "X: int\nX = 5\nprint(X * 2)"
+  },
+  {
+    "name": "examples menu",
+    "ok": true
+  },
+  {
+    "name": "back link goes home",
+    "ok": true,
+    "detail": "http://localhost:8000/"
+  },
+  {
+    "name": "huffman: texts listed by number only",
+    "ok": true,
+    "detail": [
+      "Text 1",
+      "Text 2",
+      "Text 3",
+      "Text 4",
+      "Text 5",
+      "Text 6",
+      "Text 7"
+    ]
+  },
+  {
+    "name": "huffman: ?text=4 picks text 4",
+    "ok": true
+  },
+  {
+    "name": "huffman: no mention of songs or lyrics anywhere",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "name": "huffman: only the tree and bits (no table, text box or stats)",
+    "ok": true
+  },
+  {
+    "name": "huffman: bits shown with no gaps",
+    "ok": true,
+    "detail": "01010111110101011010111111111001110111000011110001001000111001100000000000111001010110101101101010111110101011010111111111001110111000011110001010101111011111010111000011010101111111111100100010010001100011001110011001010110100000110110101011110111110101110000110101011111111111001000100100011000110011100110010101101000001101101010111101111101011100001101010111111111110010001001000110001100111001100101011010000011011010101111011111010111000011010101111111111100100010010001100011001110011001010110100000110110101011110111110101110000110101011111111111001000100100011000110011100110010101101000001101101010111101111101011100001101010111111111110000100011000110011100110010101101000001101101010111101111101011100001101010111111111110010001001000110001100111001100101011010000011011010101111011111010101101010111111111110000100011000110011100110010101101000001101101010111101111101011100001101010111111111110010001001000110001100111001100000101101000001101101010111110101110000110101011111111111001000100100011000110011100110000010110100000110110101011110111110101110000110101011111111111001000100100011000110011100110000010110100000110110101011110111110101110000110101011111111111001000100100011000110011100110000010110100000110110101011110101101010111001000110001100000101101000001101101010111101111101011100001101010111111111110010001001000110001100111001100101011010000011011"
+  },
+  {
+    "name": "huffman: tree drawn",
+    "ok": true
+  },
+  {
+    "name": "huffman: hovered bits bold, 0 blue and 1 red",
+    "ok": true,
+    "detail": [
+      [
+        "0",
+        "rgb(0, 0, 204)",
+        "700"
+      ],
+      [
+        "1",
+        "rgb(204, 0, 0)",
+        "700"
+      ],
+      [
+        "0",
+        "rgb(0, 0, 204)",
+        "700"
+      ]
+    ]
+  },
+  {
+    "name": "huffman: branches for those bits coloured and thicker",
+    "ok": true,
+    "detail": [
+      [
+        "0",
+        "rgb(0, 0, 204)",
+        "4px"
+      ],
+      [
+        "1",
+        "rgb(204, 0, 0)",
+        "4px"
+      ],
+      [
+        "0",
+        "rgb(0, 0, 204)",
+        "4px"
+      ]
+    ]
+  },
+  {
+    "name": "huffman: the word is bold",
+    "ok": true,
+    "detail": [
+      [
+        [
+          "WORK",
+          "700"
+        ]
+      ],
+      "400"
+    ]
+  },
+  {
+    "name": "huffman: highlight clears",
+    "ok": true
+  },
+  {
+    "name": "huffman: random picks another text",
+    "ok": true
+  },
+  {
+    "name": "huffman: choosing a number",
+    "ok": true
+  },
+  {
+    "name": "huffman: old mystery link redirects",
+    "ok": true,
+    "detail": "http://localhost:8000/huffman/?text=2"
+  },
+  {
+    "name": "huffman: replacement texts.json used",
+    "ok": true
+  },
+  {
+    "name": "huffman: replacement hover",
+    "ok": true
+  },
+  {
+    "name": "huffman: a broken texts.json is reported",
+    "ok": true
+  },
+  {
+    "name": "huffman (local file): asks for texts.json",
+    "ok": true
+  },
+  {
+    "name": "huffman (local file): texts.json loaded",
+    "ok": true
+  },
+  {
+    "name": "huffman (local file): hover works",
+    "ok": true
+  },
+  {
+    "name": "huffman (local file): no page errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "no page errors",
+    "ok": true,
+    "detail": ""
+  }
+]
