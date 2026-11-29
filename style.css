@@ -112,3 +112,6 @@ main.huffman .wide { grid-column: 1 / -1; }
 #tree.mystery-tree .edge.b1.lit text.bit { fill: var(--one); }
 a.button { color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; text-decoration: none; }
 a.button:hover { border-color: var(--accent); }
+.source { margin: 0 24px; min-height: 1.2em; display: flex; gap: 8px; align-items: center; }
+.source:empty { display: none; }
+#message { margin: 4px 24px; }
