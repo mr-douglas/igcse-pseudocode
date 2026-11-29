@@ -2,6 +2,9 @@
 // both ways, and the Huffman page builds and draws the tree, codes and bits.
 const { chromium } = require('playwright');
 const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
 (async () => {
   const base = process.env.URL || 'http://localhost:8000/';
   const out = process.env.OUT || 'results';
@@ -113,14 +116,16 @@ const fs = require('fs');
   await page.waitForTimeout(400);
   const names = await page.evaluate(() => HUFF.EXAMPLES.map((e) => e.name));
   const opts = await page.$$eval('#song option', (os) => os.map((o) => o.textContent));
-  check('mystery: songs listed by number only', opts.length === names.length && opts.every((t, i) => t === `Song ${i + 1}`), opts);
+  check('mystery: songs listed by number only', opts.length === 6 && opts.every((t, i) => t === `Song ${i + 1}`), opts);
   await page.goto(new URL('huffman/mystery.html?song=4', base).href);
-  await page.waitForTimeout(400);
+  await page.waitForSelector('#bits .seg');
   const body = await page.evaluate(() => { const b = document.body.cloneNode(true); b.querySelectorAll('select, script').forEach((e) => e.remove()); return b.textContent + document.title; });
   const words = await page.evaluate(() => HUFF.EXAMPLES[3].text.split(/\s+/).slice(0, 4).join(' '));
   check('mystery: ?song=4 picks song 4', (await page.inputValue('#song')) === '4');
   check('mystery: song name, lyrics, table and stats hidden', names.every((n) => !body.includes(n)) && !(await page.$('textarea, table'))
     && !body.toUpperCase().includes(words.toUpperCase()), words);
+  const songsFile = await (await page.request.get(new URL('huffman/songs.json', base).href)).json();
+  check('mystery: songs.json has trees and bits only', songsFile.songs.length === 6 && songsFile.songs.every((s) => Object.keys(s).sort().join() === 'bits,tree'));
   const expect = await page.evaluate(() => { const r = HUFF.build(HUFF.EXAMPLES[3].text); return { bits: r.bits, n: r.symbols.length, words: r.symbols, codes: r.symbols.map((s) => r.codes.get(s)), leaves: r.leaves.length }; });
   const shown = await page.textContent('#bits');
   check('mystery: bits match the song', shown === expect.bits && !(await page.$('#spaces')) && (await count('#bits .seg')) === expect.n, shown);
@@ -151,6 +156,33 @@ const fs = require('fs');
   check('mystery: random picks another song', (await page.inputValue('#song')) !== '4' && page.url().includes('song=' + (await page.inputValue('#song'))));
   await page.selectOption('#song', '6');
   check('mystery: choosing a number', (await page.textContent('#bits')).length > 0 && page.url().endsWith('song=6'));
+  // A songs file made by the teacher with make_mystery_songs.py
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songs-'));
+  fs.writeFileSync(path.join(dir, 'mine.txt'), 'Hello hello, goodbye!\n---\nOne two three, one two, ONE.');
+  execFileSync('python3', ['huffman/make_mystery_songs.py', path.join(dir, 'mine.txt'), '-o', path.join(dir, 'class 7B.json')], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+  await page.setInputFiles('#file', path.join(dir, 'class 7B.json'));
+  await page.waitForTimeout(300);
+  check('mystery: open a songs file', (await page.$$eval('#song option', (os) => os.length)) === 2 && (await page.inputValue('#song')) === '1'
+    && (await page.textContent('#source')).includes('class 7B.json') && await page.isVisible('#builtin'));
+  check('mystery: own song 1 decoded', JSON.stringify(await page.$$eval('#tree text.word', (ts) => ts.map((t) => t.textContent).sort())) === '["GOODBYE","HELLO"]'
+    && (await count('#bits .seg')) === 3, await page.textContent('#bits'));
+  await page.selectOption('#song', '2');
+  await page.hover('#bits .seg:nth-of-type(1)');
+  check('mystery: own song 2 hover', (await page.textContent('#tree .leaf.lit text.word')) === 'ONE' && (await count('#bits .seg')) === 6);
+  await page.screenshot({ path: `${out}/mystery-own.png`, fullPage: true });
+  await page.reload();
+  await page.waitForTimeout(400);
+  check('mystery: songs file remembered after reload', (await page.$$eval('#song option', (os) => os.length)) === 2 && (await page.inputValue('#song')) === '2');
+  fs.writeFileSync(path.join(dir, 'bad.json'), '{"hello": 1}');
+  await page.setInputFiles('#file', path.join(dir, 'bad.json'));
+  await page.waitForTimeout(300);
+  check('mystery: a wrong file is rejected', (await page.textContent('#message')).includes('not a songs file') && (await page.$$eval('#song option', (os) => os.length)) === 2);
+  await page.click('#builtin');
+  await page.waitForTimeout(400);
+  check('mystery: back to the built-in songs', (await page.$$eval('#song option', (os) => os.length)) === 6 && !(await page.isVisible('#builtin')));
+  const dl = await page.request.get(new URL('huffman/make_mystery_songs.py', base).href);
+  check('mystery: python program downloadable', dl.ok() && (await dl.text()).includes('def huffman_tree(') && (await count('a[download][href="make_mystery_songs.py"]')) === 1);
+
   await page.goto(base);
   check('home page links to the mystery song', (await count('a.card[href="huffman/mystery.html"]')) === 1);
 
