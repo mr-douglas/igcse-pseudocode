@@ -30,23 +30,28 @@ Python with no pseudocode equivalent is flagged rather than guessed. When Python
 
 ## Huffman Coding
 
-Paste the lyrics of a song to see:
+The page shows a Huffman tree and some text compressed with it, chosen by number (Text 1, Text 2, ...).
+Students follow the bits through the tree to decode the text. Moving the mouse over part of the bits
+makes that word's bits bold (0s blue, 1s red), colours and thickens the branches they follow, and makes the
+word bold.
 
-- each word's frequency, Huffman code and the number of bits it uses;
-- the size as ASCII, as a same-length code and as Huffman code;
-- the Huffman tree, drawn like the turtle program (root on the left, words in code order on the right),
-  either built step by step or drawn one word at a time; hover over a word to see its path;
-- the compressed bits, the same bits as one number, and a check that decoding gives back the same words.
+### Changing the texts
 
-It follows the Python program [`huffman/huffman_lyrics_turtle.py`](huffman/huffman_lyrics_turtle.py), which
-compresses song lyrics word by word and draws the tree with turtle. **Characters** mode follows
-[`huffman/huffman_coding.py`](huffman/huffman_coding.py) instead. Students can download both from the page.
-The built-in examples are traditional songs that are out of copyright; students can paste in their own
-favourites (nothing is uploaded or stored anywhere except their own browser).
+Everything the page shows comes from one file, **`huffman/texts.json`**. It holds only each text's tree and
+bits (no titles and no plain text). To change the texts, make a new `texts.json` and replace that file:
 
-`test/huffman.js` runs both Python programs and checks that every word or character gets exactly the same
-code, that the bits, number and decoded text match, and that the web drawing puts every node exactly where the
-turtle program draws it.
+1. Run `python tools/huffman/make_huffman_texts.py` (it opens a window). Paste a text, click **Add text**,
+   repeat, then **Save texts.json…**. Or from the command line:
+   `python tools/huffman/make_huffman_texts.py texts.txt -o texts.json` (a line containing only `---`
+   starts a new text; add `--keep-punctuation` to keep capitals and punctuation).
+2. Replace `huffman/texts.json` in the repository with the new file and commit. The tests check it and the
+   site updates about a minute later.
+
+Words are counted after removing capitals and punctuation (unless `--keep-punctuation` is used); words with the
+same frequency stay in the order they first appear.
+
+`tools/huffman/` also has the original Python programs the algorithm follows (`huffman_lyrics_turtle.py`
+draws the tree with turtle, `huffman_coding.py` works with characters). They are not published on the site.
 
 ## Files
 
@@ -58,7 +63,8 @@ turtle program draws it.
 - `js/convert.js` – type inference and the two conversions
 - `js/examples.js` – examples based on the syllabus guide
 - `js/app.js` – converter page behaviour
-- `huffman/index.html`, `js/huffman.js` (the algorithm), `js/huffman-app.js` (page behaviour), `huffman/huffman_lyrics_turtle.py` and `huffman/huffman_coding.py` (the Python programs)
-- `test/` – `node test/run.js` converts every example both ways, checks round trips and runs the generated Python; `node test/fuzz.js` converts every prefix of every example (as if being typed); `node test/huffman.js` compares the Huffman tool with the Python programs; `test/browser.cjs` is the Chromium check used in CI.
+- `huffman/index.html`, `huffman/texts.json` (the texts), `js/huffman.js` (the algorithm and tree layout), `js/huffman-app.js` (page behaviour); `huffman/mystery.html` sends old links to the page
+- `tools/huffman/` – `make_huffman_texts.py` (makes `texts.json`) and the original Python programs (not published)
+- `test/` – `node test/run.js` converts every example both ways, checks round trips and runs the generated Python; `node test/fuzz.js` converts every prefix of every example (as if being typed); `node test/huffman.js` compares the Huffman coding with the Python programs; `node test/texts.js` checks `make_huffman_texts.py` against the website and checks `huffman/texts.json`; `test/browser.cjs` is the Chromium check used in CI.
 
 Pushing to `main` runs the tests and publishes the site to the `gh-pages` branch. Pull requests run the tests without publishing.

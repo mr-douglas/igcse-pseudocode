@@ -1,5 +1,5 @@
 // Browser smoke test (run in CI): the home page links to each tool, the pseudocode converter works
-// both ways, and the Huffman page builds and draws the tree, codes and bits.
+// both ways, and the Huffman page draws the tree and bits from huffman/texts.json.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const os = require('os');
@@ -47,90 +47,45 @@ const { execFileSync } = require('child_process');
   await page.click('a.home');
   check('back link goes home', new URL(page.url()).pathname.endsWith('/') && (await page.$('.cards')) !== null, page.url());
 
-  // Huffman coding: starts with a song, compressed word by word
-  await page.goto(new URL('huffman/', base).href);
-  await page.waitForTimeout(500);
-  const rows = await count('#codes tbody tr');
-  const startText = await page.inputValue('#text');
-  check('huffman: starts with a song in Words mode', (await page.evaluate((t) => HUFF.EXAMPLES.some((e) => e.text === t), startText))
-    && (await page.textContent('#sym-heading')) === 'Word' && rows > 1, rows);
-  check('huffman: tree drawn', (await count('#tree circle')) === rows * 2 - 1 && (await count('#tree text.word')) === rows);
-  await page.screenshot({ path: `${out}/huffman.png`, fullPage: true });
-
-  await page.fill('#text', 'Go, go, GO! Stop.');
-  await page.waitForTimeout(600);
-  let codes = await page.$$eval('#codes tbody tr', (trs) => trs.map((tr) => [...tr.cells].map((td) => td.textContent.trim())));
-  check('huffman: words and codes', JSON.stringify(codes.map((r) => r.slice(0, 3))) === JSON.stringify([['GO', '3', '1'], ['STOP', '1', '0']]), codes);
-  let stats = await page.textContent('#stats');
-  check('huffman: word stats', stats.includes('104 bits') && stats.includes('4 bits') && stats.includes('96.2% smaller'), stats);
-  check('huffman: bits and number', (await page.textContent('#bits')) === '1 1 1 0' && (await page.textContent('#number')) === '30');
-  check('huffman: decodes', (await page.textContent('#decoded')).includes('✓'));
-  await page.uncheck('#simplify');
-  await page.waitForTimeout(400);
-  check('huffman: keeping capitals and punctuation', (await count('#codes tbody tr')) === 4);
-  await page.check('#simplify');
-
-  // Characters mode
-  await page.check('input[name="mode"][value="chars"]', { force: true });
-  await page.fill('#text', 'AAAAAAAABBBBCCD');
-  await page.waitForTimeout(600);
-  codes = await page.$$eval('#codes tbody tr', (trs) => trs.map((tr) => [...tr.cells].map((td) => td.textContent.trim())));
-  check('huffman: character codes', JSON.stringify(codes.map((r) => r.slice(0, 3))) === JSON.stringify([['A', '8', '1'], ['B', '4', '01'], ['C', '2', '001'], ['D', '1', '000']]), codes);
-  stats = await page.textContent('#stats');
-  check('huffman: character stats', stats.includes('120 bits') && stats.includes('25 bits') && stats.includes('30 bits') && stats.includes('79.2% smaller'), stats);
-  await page.uncheck('#spaces');
-  check('huffman: bits without gaps', (await page.textContent('#bits')) === '1111111101010101001001000');
-  await page.check('#spaces');
-  await page.click('#first');
-  check('huffman: step 0', (await page.textContent('#step-text')).startsWith('Start') && (await count('#tree circle')) === 4);
-  await page.click('#next');
-  check('huffman: step 1', (await page.textContent('#step-text')).includes('join "D" (1) and "C" (2)'), await page.textContent('#step-text'));
-  await page.click('#last');
-  await page.hover('#codes tbody tr:nth-child(4)');
-  check('huffman: hover highlights the path', (await count('#tree g.on circle')) === 4 && (await count('#tree g.on line')) === 3);
-
-  // Back to words: draw the tree one word at a time
-  await page.check('input[name="mode"][value="words"]', { force: true });
-  await page.selectOption('#examples', { label: 'Twinkle, Twinkle, Little Star' });
-  await page.waitForTimeout(400);
-  const total = await count('#tree circle');
-  await page.click('#draw');
-  await page.waitForTimeout(300);
-  const partway = await count('#tree .hidden');
-  check('huffman: drawing word by word hides the tree first', partway > 0 && partway < total * 2, partway);
-  await page.waitForFunction(() => document.getElementById('step-text').textContent.startsWith('Finished'), null, { timeout: 15000 });
-  check('huffman: drawing finishes with the whole tree', (await count('#tree .hidden')) === 0 && (await count('#tree circle')) === total);
-  await page.selectOption('#examples', { label: 'A secret message (one letter at a time)' });
-  await page.waitForTimeout(400);
-  check('huffman: example without simplifying', !(await page.isChecked('#simplify')) && (await page.$$eval('#codes tbody tr', (trs) => trs.some((tr) => tr.cells[0].textContent.trim() === '!'))));
-
-  for (const file of ['huffman_lyrics_turtle.py', 'huffman_coding.py']) {
-    const res = await page.request.get(new URL('huffman/' + file, base).href);
-    check('huffman: download ' + file, res.ok() && (await res.text()).includes('def huffman_coding('));
-  }
-  check('huffman: download links', (await count('a[download][href="huffman_lyrics_turtle.py"]')) === 1);
-
-  // Mystery song: only the tree and bits, the song chosen by number
-  await page.goto(new URL('huffman/', base).href);
-  await page.click('a[href="mystery.html"]');
-  await page.waitForTimeout(400);
-  const names = await page.evaluate(() => HUFF.EXAMPLES.map((e) => e.name));
-  const opts = await page.$$eval('#song option', (os) => os.map((o) => o.textContent));
-  check('mystery: songs listed by number only', opts.length === 6 && opts.every((t, i) => t === `Song ${i + 1}`), opts);
-  await page.goto(new URL('huffman/mystery.html?song=4', base).href);
+  // Huffman coding: a tree and bits from huffman/texts.json, chosen by number
+  const textsFile = await (await page.request.get(new URL('huffman/texts.json', base).href)).json();
+  const N = textsFile.texts.length;
+  const decodeWords = (tree, bits) => {
+    if (typeof tree === 'string') return Array.from(bits, () => tree);
+    const out = []; let n = tree;
+    for (const b of bits) { n = n[b === '0' ? 0 : 1]; if (typeof n === 'string') { out.push(n); n = tree; } }
+    return out;
+  };
+  const codesOf = (tree) => {
+    if (typeof tree === 'string') return { [tree]: '0' };
+    const c = {};
+    (function walk(n, p) { if (typeof n === 'string') c[n] = p; else { walk(n[0], p + '0'); walk(n[1], p + '1'); } })(tree, '');
+    return c;
+  };
+  await page.goto(base);
+  await page.click('a.card[href="huffman/"]');
   await page.waitForSelector('#bits .seg');
-  const body = await page.evaluate(() => { const b = document.body.cloneNode(true); b.querySelectorAll('select, script').forEach((e) => e.remove()); return b.textContent + document.title; });
-  const words = await page.evaluate(() => HUFF.EXAMPLES[3].text.split(/\s+/).slice(0, 4).join(' '));
-  check('mystery: ?song=4 picks song 4', (await page.inputValue('#song')) === '4');
-  check('mystery: song name, lyrics, table and stats hidden', names.every((n) => !body.includes(n)) && !(await page.$('textarea, table'))
-    && !body.toUpperCase().includes(words.toUpperCase()), words);
-  const songsFile = await (await page.request.get(new URL('huffman/songs.json', base).href)).json();
-  check('mystery: songs.json has trees and bits only', songsFile.songs.length === 6 && songsFile.songs.every((s) => Object.keys(s).sort().join() === 'bits,tree'));
-  const expect = await page.evaluate(() => { const r = HUFF.build(HUFF.EXAMPLES[3].text); return { bits: r.bits, n: r.symbols.length, words: r.symbols, codes: r.symbols.map((s) => r.codes.get(s)), leaves: r.leaves.length }; });
+  const opts = await page.$$eval('#pick option', (os) => os.map((o) => o.textContent));
+  check('huffman: texts listed by number only', opts.length === N && opts.every((t, i) => t === `Text ${i + 1}`), opts);
+  const k = Math.min(4, N);
+  await page.goto(new URL(`huffman/?text=${k}`, base).href);
+  await page.waitForSelector('#bits .seg');
+  check(`huffman: ?text=${k} picks text ${k}`, (await page.inputValue('#pick')) === String(k));
+  const sources = [];
+  for (const f of ['huffman/', 'huffman/mystery.html', 'huffman/texts.json', 'js/huffman.js', 'js/huffman-app.js', 'index.html', 'style.css']) {
+    sources.push(await (await page.request.get(new URL(f, base).href)).text());
+  }
+  const visible = (await page.textContent('body')) + (await page.title());
+  check('huffman: no mention of songs or lyrics anywhere', !/song|lyric/i.test(visible + sources.join('\n')),
+    (visible + sources.join('\n')).match(/.{0,30}(song|lyric).{0,30}/i));
+  check('huffman: only the tree and bits (no table, text box or stats)', !(await page.$('textarea, table, #spaces, #stats, #codes')));
+  const item = textsFile.texts[k - 1];
+  const words = decodeWords(item.tree, item.bits), codeMap = codesOf(item.tree);
   const shown = await page.textContent('#bits');
-  check('mystery: bits match the song', shown === expect.bits && !(await page.$('#spaces')) && (await count('#bits .seg')) === expect.n, shown);
-  check('mystery: tree drawn', (await count('#tree text.word')) === expect.leaves && (await count('#tree circle')) === expect.leaves * 2 - 1);
-  const idx = expect.codes.findIndex((c) => c.includes('0') && c.includes('1'));
+  check('huffman: bits shown with no gaps', shown === item.bits && (await count('#bits .seg')) === words.length, shown);
+  const leaves = Object.keys(codeMap).length;
+  check('huffman: tree drawn', (await count('#tree text.word')) === leaves && (await count('#tree circle')) === leaves * 2 - 1);
+  const idx = words.findIndex((w) => codeMap[w].includes('0') && codeMap[w].includes('1'));
   await page.hover(`#bits .seg:nth-of-type(${idx + 1})`);
   const lit = await page.evaluate(() => {
     const seg = document.querySelector('#bits .seg.lit');
@@ -141,50 +96,44 @@ const { execFileSync } = require('child_process');
     const plain = getComputedStyle(document.querySelector('#tree .leaf:not(.lit) text.word')).fontWeight;
     return { segs: document.querySelectorAll('#bits .seg.lit').length, colours, edges, words, plain };
   });
-  const code = expect.codes[idx];
+  const code = codeMap[words[idx]];
   const colourOf = (b) => (b === '0' ? 'rgb(0, 0, 204)' : 'rgb(204, 0, 0)');
-  check('mystery: hovered bits bold, 0 blue and 1 red', lit.segs === 1 && lit.colours.map((c) => c[0]).join('') === code
+  check('huffman: hovered bits bold, 0 blue and 1 red', lit.segs === 1 && lit.colours.map((c) => c[0]).join('') === code
     && lit.colours.every(([b, col, w]) => col === colourOf(b) && Number(w) >= 700), lit.colours);
-  check('mystery: branches for those bits coloured and thicker', lit.edges.length === code.length
+  check('huffman: branches for those bits coloured and thicker', lit.edges.length === code.length
     && lit.edges.map((e) => e[0]).sort().join('') === code.split('').sort().join('')
     && lit.edges.every(([b, stroke, w]) => stroke === colourOf(b) && parseFloat(w) === 4), lit.edges);
-  check('mystery: the word is bold', lit.words.length === 1 && lit.words[0][0] === expect.words[idx] && Number(lit.words[0][1]) >= 700 && Number(lit.plain) < 700, [lit.words, lit.plain]);
-  await page.screenshot({ path: `${out}/mystery.png`, fullPage: true });
+  check('huffman: the word is bold', lit.words.length === 1 && lit.words[0][0] === words[idx] && Number(lit.words[0][1]) >= 700 && Number(lit.plain) < 700, [lit.words, lit.plain]);
+  await page.screenshot({ path: `${out}/huffman.png`, fullPage: true });
   await page.mouse.move(5, 5);
-  check('mystery: highlight clears', (await count('#tree .lit, #bits .lit')) === 0);
-  await page.click('#random');
-  check('mystery: random picks another song', (await page.inputValue('#song')) !== '4' && page.url().includes('song=' + (await page.inputValue('#song'))));
-  await page.selectOption('#song', '6');
-  check('mystery: choosing a number', (await page.textContent('#bits')).length > 0 && page.url().endsWith('song=6'));
-  // A songs file made by the teacher with make_mystery_songs.py
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songs-'));
+  check('huffman: highlight clears', (await count('#tree .lit, #bits .lit')) === 0);
+  if (N > 1) {
+    await page.click('#random');
+    check('huffman: random picks another text', (await page.inputValue('#pick')) !== String(k) && page.url().includes('text=' + (await page.inputValue('#pick'))));
+  }
+  await page.selectOption('#pick', String(N));
+  check('huffman: choosing a number', (await page.textContent('#bits')) === textsFile.texts[N - 1].bits && page.url().endsWith(`text=${N}`));
+  await page.goto(new URL('huffman/mystery.html?song=2', base).href);
+  await page.waitForSelector('#bits .seg');
+  check('huffman: old mystery link redirects', new URL(page.url()).pathname.endsWith('/huffman/') && (await page.inputValue('#pick')) === String(Math.min(2, N)), page.url());
+  // A texts.json made by the Python program works as a drop-in replacement
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'texts-'));
   fs.writeFileSync(path.join(dir, 'mine.txt'), 'Hello hello, goodbye!\n---\nOne two three, one two, ONE.');
-  execFileSync('python3', ['huffman/make_mystery_songs.py', path.join(dir, 'mine.txt'), '-o', path.join(dir, 'class 7B.json')], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
-  await page.setInputFiles('#file', path.join(dir, 'class 7B.json'));
-  await page.waitForTimeout(300);
-  check('mystery: open a songs file', (await page.$$eval('#song option', (os) => os.length)) === 2 && (await page.inputValue('#song')) === '1'
-    && (await page.textContent('#source')).includes('class 7B.json') && await page.isVisible('#builtin'));
-  check('mystery: own song 1 decoded', JSON.stringify(await page.$$eval('#tree text.word', (ts) => ts.map((t) => t.textContent).sort())) === '["GOODBYE","HELLO"]'
-    && (await count('#bits .seg')) === 3, await page.textContent('#bits'));
-  await page.selectOption('#song', '2');
+  execFileSync('python3', ['tools/huffman/make_huffman_texts.py', path.join(dir, 'mine.txt'), '-o', path.join(dir, 'texts.json')], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+  const replacement = fs.readFileSync(path.join(dir, 'texts.json'), 'utf8');
+  await page.route('**/huffman/texts.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: replacement }));
+  await page.goto(new URL('huffman/?text=2', base).href);
+  await page.waitForSelector('#bits .seg');
+  check('huffman: replacement texts.json used', (await page.$$eval('#pick option', (os) => os.length)) === 2 && (await page.inputValue('#pick')) === '2'
+    && JSON.stringify(await page.$$eval('#tree text.word', (ts) => ts.map((t) => t.textContent).sort())) === '["ONE","THREE","TWO"]');
   await page.hover('#bits .seg:nth-of-type(1)');
-  check('mystery: own song 2 hover', (await page.textContent('#tree .leaf.lit text.word')) === 'ONE' && (await count('#bits .seg')) === 6);
-  await page.screenshot({ path: `${out}/mystery-own.png`, fullPage: true });
-  await page.reload();
+  check('huffman: replacement hover', (await page.textContent('#tree .leaf.lit text.word')) === 'ONE' && (await count('#bits .seg')) === 6);
+  await page.unroute('**/huffman/texts.json');
+  await page.route('**/huffman/texts.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"hello": 1}' }));
+  await page.goto(new URL('huffman/', base).href);
   await page.waitForTimeout(400);
-  check('mystery: songs file remembered after reload', (await page.$$eval('#song option', (os) => os.length)) === 2 && (await page.inputValue('#song')) === '2');
-  fs.writeFileSync(path.join(dir, 'bad.json'), '{"hello": 1}');
-  await page.setInputFiles('#file', path.join(dir, 'bad.json'));
-  await page.waitForTimeout(300);
-  check('mystery: a wrong file is rejected', (await page.textContent('#message')).includes('not a songs file') && (await page.$$eval('#song option', (os) => os.length)) === 2);
-  await page.click('#builtin');
-  await page.waitForTimeout(400);
-  check('mystery: back to the built-in songs', (await page.$$eval('#song option', (os) => os.length)) === 6 && !(await page.isVisible('#builtin')));
-  const dl = await page.request.get(new URL('huffman/make_mystery_songs.py', base).href);
-  check('mystery: python program downloadable', dl.ok() && (await dl.text()).includes('def huffman_tree(') && (await count('a[download][href="make_mystery_songs.py"]')) === 1);
-
-  await page.goto(base);
-  check('home page links to the mystery song', (await count('a.card[href="huffman/mystery.html"]')) === 1);
+  check('huffman: a broken texts.json is reported', (await page.textContent('#message')).includes("Couldn't load the texts"));
+  await page.unroute('**/huffman/texts.json');
 
   check('no page errors', !errors.length, errors.join('\n'));
   fs.writeFileSync(`${out}/browser.json`, JSON.stringify(checks, null, 2));
