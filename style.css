@@ -64,20 +64,33 @@ main.huffman .wide { grid-column: 1 / -1; }
 .codes tbody tr:hover, .codes tbody tr:focus { background: var(--warnbg); outline: none; }
 .codes .char { font-weight: 700; }
 .mono { font-family: var(--mono); }
-.bar input[type="range"] { flex: 0 1 260px; }
+.bar input[type="range"] { width: 200px; }
 .step-text { margin: 8px 12px; color: var(--muted); }
 .step-text.good { color: inherit; }
 .step-text.bad { color: var(--err); }
 .tree-scroll { overflow: auto; padding: 0 0 8px; max-height: 70vh; }
 #tree { display: block; }
 #tree line { stroke: var(--muted); stroke-width: 1.5; }
-#tree circle { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; }
-#tree .leaf circle { fill: var(--bg); stroke: var(--accent); }
-#tree .new circle { stroke: var(--warn); stroke-width: 3; }
-#tree text { font: 13px system-ui, sans-serif; fill: var(--ink); text-anchor: middle; }
-#tree text.char { font: 700 15px var(--mono); }
-#tree text.bit { font-size: 12px; fill: var(--muted); }
-#tree .on circle { fill: var(--warnbg); stroke: var(--warn); stroke-width: 3; }
+#tree circle { fill: var(--muted); }
+#tree .leaf circle { fill: var(--accent); }
+#tree .new circle { fill: var(--warn); }
+#tree text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+#tree text.word { font: 700 14px var(--mono); }
+#tree .freq { font: 11px system-ui, sans-serif; fill: var(--muted); font-weight: normal; }
+#tree text.bit { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+#tree .inner text.freq { text-anchor: end; }
+#tree .on circle { fill: var(--warn); }
 #tree .on line { stroke: var(--warn); stroke-width: 3; }
-#tree .on text.bit { fill: var(--warn); font-weight: 700; }
+#tree .on text.bit, #tree .on text.word { fill: var(--warn); font-weight: 700; }
+#tree .hidden { display: none; }
+.options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.segmented label { padding: 4px 10px; cursor: pointer; }
+.segmented label:has(input:checked) { background: var(--accent); color: var(--panel); }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented label:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+.step-controls { display: inline-flex; gap: 6px; align-items: center; }
+.number { margin: 0 12px 8px; }
+.number summary { cursor: pointer; color: var(--muted); }
+.number .bits { padding: 6px 0; }
 .bits { margin: 0; padding: 10px 14px; font: 14px/1.6 var(--mono); white-space: pre-wrap; word-break: break-all; max-height: 40vh; overflow: auto; }
