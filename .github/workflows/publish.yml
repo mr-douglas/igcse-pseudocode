@@ -29,7 +29,7 @@ jobs:
           node test/run.js | tee "$RUNNER_TEMP/results/tests.txt"
           node test/fuzz.js | tee -a "$RUNNER_TEMP/results/tests.txt"
           node test/huffman.js | tee -a "$RUNNER_TEMP/results/tests.txt"
-          node test/mystery_songs.js | tee -a "$RUNNER_TEMP/results/tests.txt"
+          node test/texts.js | tee -a "$RUNNER_TEMP/results/tests.txt"
       - name: Browser test
         run: |
           npm install --silent --prefix "$RUNNER_TEMP/pw" playwright
