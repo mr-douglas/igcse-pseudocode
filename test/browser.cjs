@@ -139,6 +139,7 @@ const { execFileSync } = require('child_process');
   const local = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   const localErrors = [];
   local.on('pageerror', (e) => localErrors.push(String(e)));
+  local.on('console', (m) => { if (m.type() === 'error') localErrors.push(m.text()); });
   await local.goto('file://' + path.resolve('huffman/index.html') + '?text=3');
   await local.waitForSelector('#local:not([hidden])');
   check('huffman (local file): asks for texts.json', await local.isVisible('#local-open') && !(await local.isVisible('#message')));
