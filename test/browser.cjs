@@ -1,5 +1,5 @@
 // Browser smoke test (run in CI): the home page links to each tool, the pseudocode converter works
-// both ways, and the Huffman page builds the tree, codes and bits.
+// both ways, and the Huffman page builds and draws the tree, codes and bits.
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -14,6 +14,7 @@ const fs = require('fs');
   page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
   const checks = [];
   const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail });
+  const count = (sel) => page.$$eval(sel, (els) => els.length);
 
   // Home page
   await page.goto(base);
@@ -43,40 +44,67 @@ const fs = require('fs');
   await page.click('a.home');
   check('back link goes home', new URL(page.url()).pathname.endsWith('/') && (await page.$('.cards')) !== null, page.url());
 
-  // Huffman coding
+  // Huffman coding: starts with a song, compressed word by word
   await page.goto(new URL('huffman/', base).href);
-  await page.waitForTimeout(400);
-  const rows = await page.$$eval('#codes tbody tr', (trs) => trs.length);
-  check('huffman: first example has a code table', rows > 10, rows);
-  check('huffman: tree drawn', (await page.$$eval('#tree circle', (c) => c.length)) === rows * 2 - 1);
-  await page.fill('#text', 'AAAAAAAABBBBCCD');
   await page.waitForTimeout(500);
-  const codes = await page.$$eval('#codes tbody tr', (trs) => trs.map((tr) => [...tr.cells].map((td) => td.textContent.trim())));
-  check('huffman: codes', JSON.stringify(codes.map((r) => [r[0], r[1], r[2]])) === JSON.stringify([['A', '8', '1'], ['B', '4', '01'], ['C', '2', '001'], ['D', '1', '000']]), codes);
-  const stats = await page.textContent('#stats');
-  check('huffman: stats', stats.includes('120 bits') && stats.includes('25 bits') && stats.includes('30 bits') && stats.includes('79.2% smaller'), stats);
-  check('huffman: bits', (await page.textContent('#bits')).startsWith('1 1 1 1 1 1 1 1 01 01 01 01 001 001 000'));
-  await page.uncheck('#spaces');
-  check('huffman: bits without spaces', (await page.textContent('#bits')) === '1111111101010101001001000');
+  const rows = await count('#codes tbody tr');
+  check('huffman: starts with a song in Words mode', (await page.inputValue('#text')).startsWith('Old MacDonald')
+    && (await page.textContent('#sym-heading')) === 'Word' && rows > 10, rows);
+  check('huffman: tree drawn', (await count('#tree circle')) === rows * 2 - 1 && (await count('#tree text.word')) === rows);
+  await page.screenshot({ path: `${out}/huffman.png`, fullPage: true });
+
+  await page.fill('#text', 'Go, go, GO! Stop.');
+  await page.waitForTimeout(600);
+  let codes = await page.$$eval('#codes tbody tr', (trs) => trs.map((tr) => [...tr.cells].map((td) => td.textContent.trim())));
+  check('huffman: words and codes', JSON.stringify(codes.map((r) => r.slice(0, 3))) === JSON.stringify([['GO', '3', '1'], ['STOP', '1', '0']]), codes);
+  let stats = await page.textContent('#stats');
+  check('huffman: word stats', stats.includes('104 bits') && stats.includes('4 bits') && stats.includes('96.2% smaller'), stats);
+  check('huffman: bits and number', (await page.textContent('#bits')) === '1 1 1 0' && (await page.textContent('#number')) === '30');
   check('huffman: decodes', (await page.textContent('#decoded')).includes('✓'));
+  await page.uncheck('#simplify');
+  await page.waitForTimeout(400);
+  check('huffman: keeping capitals and punctuation', (await count('#codes tbody tr')) === 4);
+  await page.check('#simplify');
+
+  // Characters mode
+  await page.check('input[name="mode"][value="chars"]', { force: true });
+  await page.fill('#text', 'AAAAAAAABBBBCCD');
+  await page.waitForTimeout(600);
+  codes = await page.$$eval('#codes tbody tr', (trs) => trs.map((tr) => [...tr.cells].map((td) => td.textContent.trim())));
+  check('huffman: character codes', JSON.stringify(codes.map((r) => r.slice(0, 3))) === JSON.stringify([['A', '8', '1'], ['B', '4', '01'], ['C', '2', '001'], ['D', '1', '000']]), codes);
+  stats = await page.textContent('#stats');
+  check('huffman: character stats', stats.includes('120 bits') && stats.includes('25 bits') && stats.includes('30 bits') && stats.includes('79.2% smaller'), stats);
+  await page.uncheck('#spaces');
+  check('huffman: bits without gaps', (await page.textContent('#bits')) === '1111111101010101001001000');
+  await page.check('#spaces');
   await page.click('#first');
-  check('huffman: step 0', (await page.textContent('#step-text')).startsWith('Start') && (await page.$$eval('#tree circle', (c) => c.length)) === 4);
+  check('huffman: step 0', (await page.textContent('#step-text')).startsWith('Start') && (await count('#tree circle')) === 4);
   await page.click('#next');
   check('huffman: step 1', (await page.textContent('#step-text')).includes('join "D" (1) and "C" (2)'), await page.textContent('#step-text'));
   await page.click('#last');
   await page.hover('#codes tbody tr:nth-child(4)');
-  check('huffman: hover highlights the path', (await page.$$eval('#tree .on circle', (c) => c.length)) === 4);
-  await page.selectOption('#examples', { label: 'Mississippi' });
-  await page.waitForTimeout(300);
-  check('huffman: examples menu', (await page.inputValue('#text')) === 'Mississippi');
-  await page.fill('#text', 'zzzz');
+  check('huffman: hover highlights the path', (await count('#tree g.on circle')) === 4 && (await count('#tree g.on line')) === 3);
+
+  // Back to words: draw the tree one word at a time
+  await page.check('input[name="mode"][value="words"]', { force: true });
+  await page.selectOption('#examples', { label: 'Twinkle, Twinkle, Little Star' });
   await page.waitForTimeout(400);
-  check('huffman: one character', (await page.textContent('#step-text')).includes('only one different character'));
-  await page.fill('#text', HUFF_LYRICS);
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: `${out}/huffman.png`, fullPage: true });
-  const dl = await page.request.get(new URL('huffman/huffman_coding.py', base).href);
-  check('huffman: Python download', dl.ok() && (await dl.text()).includes('def huffman_coding('));
+  const total = await count('#tree circle');
+  await page.click('#draw');
+  await page.waitForTimeout(300);
+  const partway = await count('#tree .hidden');
+  check('huffman: drawing word by word hides the tree first', partway > 0 && partway < total * 2, partway);
+  await page.waitForFunction(() => document.getElementById('step-text').textContent.startsWith('Finished'), null, { timeout: 15000 });
+  check('huffman: drawing finishes with the whole tree', (await count('#tree .hidden')) === 0 && (await count('#tree circle')) === total);
+  await page.selectOption('#examples', { label: 'A secret message (one letter at a time)' });
+  await page.waitForTimeout(400);
+  check('huffman: example without simplifying', !(await page.isChecked('#simplify')) && (await page.$$eval('#codes tbody tr', (trs) => trs.some((tr) => tr.cells[0].textContent.trim() === '!'))));
+
+  for (const file of ['huffman_lyrics_turtle.py', 'huffman_coding.py']) {
+    const res = await page.request.get(new URL('huffman/' + file, base).href);
+    check('huffman: download ' + file, res.ok() && (await res.text()).includes('def huffman_coding('));
+  }
+  check('huffman: download links', (await count('a[download][href="huffman_lyrics_turtle.py"]')) === 1);
 
   check('no page errors', !errors.length, errors.join('\n'));
   fs.writeFileSync(`${out}/browser.json`, JSON.stringify(checks, null, 2));
@@ -84,6 +112,3 @@ const fs = require('fs');
   await browser.close();
   process.exit(checks.every((c) => c.ok) ? 0 : 1);
 })();
-
-// Public-domain lyrics for the screenshot.
-const HUFF_LYRICS = 'Twinkle, twinkle, little star,\nHow I wonder what you are!\nUp above the world so high,\nLike a diamond in the sky.';
