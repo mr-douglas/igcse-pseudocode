@@ -148,25 +148,51 @@
     show(n);
   });
 
-  (async () => {
-    try {
-      const res = await fetch('texts.json', { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`texts.json: ${res.status}`);
-      texts = readFile(await res.json());
-    } catch (e) {
-      const m = $('message');
-      m.textContent = `Couldn't load the texts (${e.message}).`;
-      m.className = 'step-text bad';
-      m.hidden = false;
-      return;
-    }
+  function start(data) {
+    texts = readFile(data);
+    picker.innerHTML = '';
     texts.forEach((t, i) => {
       const o = document.createElement('option');
       o.value = String(i + 1);
       o.textContent = `Text ${i + 1}`;
       picker.append(o);
     });
+    $('message').hidden = true;
+    $('local').hidden = true;
     const asked = Number(new URLSearchParams(location.search).get('text'));
     show(Number.isInteger(asked) && asked >= 1 && asked <= texts.length ? asked : 1);
+  }
+
+  function problem(text) {
+    const m = $('message');
+    m.textContent = text;
+    m.className = 'step-text bad';
+    m.hidden = false;
+  }
+
+  // Opened straight from a folder (file:///...), browsers don't let the page read texts.json by
+  // itself, so ask for the same file instead.
+  $('local-open').addEventListener('click', () => $('local-file').click());
+  $('local-file').addEventListener('change', async () => {
+    const f = $('local-file').files[0];
+    $('local-file').value = '';
+    if (!f) return;
+    try { start(JSON.parse(await f.text())); } catch (e) {
+      problem(`Couldn't load ${f.name} (${e instanceof SyntaxError ? 'it is not a JSON file' : e.message}).`);
+    }
+  });
+
+  (async () => {
+    let data;
+    try {
+      const res = await fetch('texts.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`texts.json: ${res.status}`);
+      data = await res.json();
+    } catch (e) {
+      if (location.protocol === 'file:') { $('local').hidden = false; return; }
+      problem(`Couldn't load the texts (${e.message}).`);
+      return;
+    }
+    try { start(data); } catch (e) { problem(`Couldn't load the texts (${e.message}).`); }
   })();
 })();
