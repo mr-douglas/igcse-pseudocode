@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huffman Coding</title>
+<meta name="description" content="Decode a text using its Huffman tree and compressed bits.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <div>
+    <a class="home" href="../">← All resources</a>
+    <h1>Huffman Coding</h1>
+    <p>Here are a Huffman tree and some text compressed with it. Follow the bits through the tree to decode the text. Move your mouse over the bits to see which part is which word.</p>
+  </div>
+  <div class="tools">
+    <label>Text <select id="pick" aria-label="Text number"></select></label>
+    <button id="random" type="button">🎲 Random</button>
+  </div>
+</header>
+
+<p class="step-text" id="message" hidden></p>
+<p class="step-text local" id="local" hidden>This page has been opened from a folder on your computer, so the browser won't let it read <code>texts.json</code> by itself.
+  <button type="button" id="local-open">📂 Open texts.json</button> (it's in the same folder as this page)
+  <input type="file" id="local-file" accept=".json,application/json" hidden></p>
+
+<main class="huffman mystery">
+  <section class="pane wide">
+    <div class="bar">
+      <h2>Compressed</h2>
+      <span class="hint" id="bit-count"></span>
+    </div>
+    <pre class="bits" id="bits"></pre>
+  </section>
+
+  <section class="pane wide">
+    <div class="bar"><h2>The Huffman tree</h2></div>
+    <div><svg id="tree" class="mystery-tree" role="img" aria-label="Huffman tree"></svg></div>
+  </section>
+</main>
+
+<footer>Everything runs in your browser.</footer>
+
+<script src="../js/huffman.js"></script>
+<script src="../js/huffman-app.js"></script>
+</body>
+</html>
