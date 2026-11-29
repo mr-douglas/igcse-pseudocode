@@ -63,9 +63,7 @@
 
   function showBits() {
     bitsOut.innerHTML = '';
-    const gaps = $('spaces').checked;
-    result.symbols.forEach((sym, i) => {
-      if (i && gaps) bitsOut.append(' ');
+    result.symbols.forEach((sym) => {
       const seg = document.createElement('span');
       seg.className = 'seg';
       seg.tabIndex = 0;
@@ -108,7 +106,6 @@
     while (SONGS.length > 1 && n === now) n = 1 + Math.floor(Math.random() * SONGS.length);
     show(n);
   });
-  $('spaces').addEventListener('change', showBits);
 
   const asked = Number(new URLSearchParams(location.search).get('song'));
   show(Number.isInteger(asked) && asked >= 1 && asked <= SONGS.length ? asked : 1);
