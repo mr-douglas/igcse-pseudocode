@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Huffman Coding</title>
-<meta name="description" content="Compress song lyrics with Huffman coding: word frequencies, the Huffman tree drawn word by word, the codes and the compressed bits.">
+<meta name="description" content="Decode a text using its Huffman tree and compressed bits.">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -12,95 +12,32 @@
   <div>
     <a class="home" href="../">← All resources</a>
     <h1>Huffman Coding</h1>
-    <p>Paste the lyrics of a song and see how Huffman coding compresses them: words that are sung a lot get short codes, and words that appear once get long ones.</p>
+    <p>Here are a Huffman tree and some text compressed with it. Follow the bits through the tree to decode the text. Move your mouse over the bits to see which part is which word.</p>
   </div>
   <div class="tools">
-    <label>Example
-      <select id="examples"><option value="">Choose a song…</option></select>
-    </label>
-    <button id="clear" type="button">Clear</button>
-    <a class="button" href="mystery.html">🎵 Mystery song</a>
+    <label>Text <select id="pick" aria-label="Text number"></select></label>
+    <button id="random" type="button">🎲 Random</button>
   </div>
 </header>
 
-<main class="huffman">
-  <section class="pane">
-    <div class="bar">
-      <h2>Lyrics</h2>
-      <span class="hint" id="count"></span>
-    </div>
-    <div class="options">
-      <span class="segmented" role="radiogroup" aria-label="Compress">
-        <label><input type="radio" name="mode" value="words" checked> Words</label>
-        <label><input type="radio" name="mode" value="chars"> Characters</label>
-      </span>
-      <label class="hint" id="simplify-label"><input type="checkbox" id="simplify" checked> Ignore capitals and punctuation</label>
-    </div>
-    <textarea id="text" class="text-input" spellcheck="false" aria-label="Lyrics to compress" placeholder="Paste the lyrics of a song here…"></textarea>
-  </section>
+<p class="step-text" id="message" hidden></p>
 
-  <section class="pane">
-    <div class="bar"><h2>How much smaller?</h2></div>
-    <table class="stats" id="stats" aria-live="polite"></table>
-    <div class="bar"><h2 id="codes-title">Words and codes</h2><span class="hint">Hover over a row to see its path in the tree</span></div>
-    <div class="table-scroll">
-      <table class="codes" id="codes">
-        <thead><tr><th id="sym-heading">Word</th><th>Frequency</th><th>Huffman code</th><th>Code length</th><th>Bits used</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="pane wide">
-    <div class="bar">
-      <h2>The Huffman tree</h2>
-      <button type="button" id="draw" title="Draw the finished tree one word at a time">✏️ Draw word by word</button>
-      <span class="step-controls">
-        <button type="button" id="first" title="First step of building the tree">⏮</button>
-        <button type="button" id="prev" title="Previous step">◀</button>
-        <input type="range" id="step" min="0" max="0" value="0" aria-label="Step">
-        <button type="button" id="next" title="Next step">▶</button>
-        <button type="button" id="last" title="Finished tree">⏭</button>
-      </span>
-    </div>
-    <p class="step-text" id="step-text" aria-live="polite"></p>
-    <div class="tree-scroll"><svg id="tree" role="img" aria-label="Huffman tree"></svg></div>
-  </section>
-
+<main class="huffman mystery">
   <section class="pane wide">
     <div class="bar">
       <h2>Compressed</h2>
-      <label class="hint"><input type="checkbox" id="spaces" checked> Gap between words</label>
-      <button type="button" id="copy-bits">Copy bits</button>
+      <span class="hint" id="bit-count"></span>
     </div>
     <pre class="bits" id="bits"></pre>
-    <details class="number">
-      <summary>As one number</summary>
-      <p class="hint">The Python program puts a <code>1</code> in front of the bits (so any zeros at the start aren't lost) and turns them into a single whole number:</p>
-      <pre class="bits" id="number"></pre>
-    </details>
-    <p class="step-text" id="decoded"></p>
+  </section>
+
+  <section class="pane wide">
+    <div class="bar"><h2>The Huffman tree</h2></div>
+    <div><svg id="tree" class="mystery-tree" role="img" aria-label="Huffman tree"></svg></div>
   </section>
 </main>
 
-<details class="reference">
-  <summary>How does it work?</summary>
-  <ol>
-    <li>Split the lyrics into words and count how many times each word appears (its <em>frequency</em>).</li>
-    <li>Put the words in order, least frequent first. Each one starts as a tree with a single node.</li>
-    <li>Take the two trees with the smallest frequencies and join them under a new node. The new node's frequency is the two added together. The first tree goes on the <code>0</code> branch and the second on the <code>1</code> branch.</li>
-    <li>Put the new tree back in order and repeat until there is only one tree left.</li>
-    <li>A word's code is the path from the root down to it: <code>0</code> or <code>1</code> for each branch.</li>
-  </ol>
-  <p>Words that are sung a lot end up close to the root, so they get short codes. No code is the start of another code, so the bits can be decoded without any gaps between them. Huffman coding is <strong>lossless</strong>: decoding gives back exactly the same words.</p>
-  <p>The table compares the Huffman bits with storing every character of the lyrics in ASCII. To decode, the receiver also needs the tree (the list of words and their codes), which isn't counted here, so short lyrics with lots of different words don't really get smaller. Songs with a repetitive chorus do!</p>
-  <p><strong>Characters</strong> mode does the same with single characters instead of words, the way text compression is usually explained.</p>
-  <p>When two words have the same frequency, they stay in the order they first appear; in Characters mode they are ordered by character. Other tools may break ties differently: their codes can be different but the total number of bits is the same.</p>
-  <p>This page follows the Python programs <a href="huffman_lyrics_turtle.py" download>huffman_lyrics_turtle.py</a> (words, and draws the tree with turtle) and <a href="huffman_coding.py" download>huffman_coding.py</a> (characters). Add your own lyrics to the list at the top of the turtle program.</p>
-  <p>For the <a href="mystery.html">Mystery Song</a> page, teachers can turn any lyrics into a songs file with <a href="make_mystery_songs.py" download>make_mystery_songs.py</a>. The file holds only each song's Huffman tree and bits, and students open it on the page with "Open songs file".</p>
-</details>
-
-<footer>Everything runs in your browser; nothing is uploaded.</footer>
+<footer>Everything runs in your browser.</footer>
 
 <script src="../js/huffman.js"></script>
 <script src="../js/huffman-app.js"></script>

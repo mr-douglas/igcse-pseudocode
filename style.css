@@ -96,7 +96,7 @@ main.huffman .wide { grid-column: 1 / -1; }
 .number .bits { padding: 6px 0; }
 .bits { margin: 0; padding: 10px 14px; font: 14px/1.6 var(--mono); white-space: pre-wrap; word-break: break-all; max-height: 40vh; overflow: auto; }
 
-/* Huffman mystery song: hover over the bits to see the word they encode */
+/* Huffman page: hover over the bits to see the word they encode */
 .mystery .bits { max-height: 30vh; }
 .mystery .seg { cursor: default; border-radius: 3px; outline: none; }
 .mystery .seg.lit { font-weight: 700; background: var(--bg); }

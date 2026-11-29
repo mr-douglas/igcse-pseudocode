@@ -2,47 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Huffman Coding: Mystery Song</title>
-<meta name="description" content="Decode a mystery song using its Huffman tree and compressed bits.">
-<link rel="stylesheet" href="../style.css">
+<title>Huffman Coding</title>
+<meta http-equiv="refresh" content="0; url=./">
+<script>location.replace('./' + location.search.replace(/^\?\w+=/, '?text='));</script>
 </head>
-<body>
-<header>
-  <div>
-    <a class="home" href="./">← Huffman coding</a>
-    <h1>Mystery Song</h1>
-    <p>Here are the Huffman tree and the compressed bits of a song. Follow the bits through the tree to find out which song it is. Move your mouse over the bits to see which part is which word.</p>
-  </div>
-  <div class="tools">
-    <label>Song <select id="song" aria-label="Song number"></select></label>
-    <button id="random" type="button">🎲 Random</button>
-    <button id="open" type="button" title="Open a songs file from your teacher">📂 Open songs file</button>
-    <input type="file" id="file" accept=".json,application/json" hidden>
-  </div>
-</header>
-
-<p class="hint source"><span id="source"></span> <button id="builtin" type="button" hidden>Use the built-in songs</button></p>
-<p class="step-text" id="message" hidden></p>
-
-<main class="huffman mystery">
-  <section class="pane wide">
-    <div class="bar">
-      <h2>Compressed</h2>
-      <span class="hint" id="bit-count"></span>
-    </div>
-    <pre class="bits" id="bits"></pre>
-  </section>
-
-  <section class="pane wide">
-    <div class="bar"><h2>The Huffman tree</h2></div>
-    <div><svg id="tree" class="mystery-tree" role="img" aria-label="Huffman tree"></svg></div>
-  </section>
-</main>
-
-<footer>Everything runs in your browser; nothing is uploaded. Teachers: make your own songs file with <a href="make_mystery_songs.py" download>make_mystery_songs.py</a>.</footer>
-
-<script src="../js/huffman.js"></script>
-<script src="../js/huffman-mystery.js"></script>
-</body>
+<body><p><a href="./">Huffman Coding</a></p></body>
 </html>

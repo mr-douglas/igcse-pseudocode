@@ -1,11 +1,11 @@
-// node test/huffman.js — checks js/huffman.js against the two Python programs in huffman/:
+// node test/huffman.js — checks js/huffman.js against the two Python programs in tools/huffman/:
 //  * huffman_lyrics_turtle.py (words): same codes, same bits and number, same decoded text, and the
 //    web drawing puts every node where the turtle program draws it;
 //  * huffman_coding.py (characters): same codes and size.
 const path = require('path');
 const { execFileSync } = require('child_process');
 const HUFF = require(path.join(__dirname, '../js/huffman.js'));
-const DIR = path.join(__dirname, '../huffman');
+const DIR = path.join(__dirname, '../tools/huffman');
 const ENV = { ...process.env, PYTHONIOENCODING: 'utf-8' };
 let failures = 0, compared = 0;
 const fail = (name, msg) => { failures++; console.log(`FAIL ${name}: ${msg}`); };
@@ -143,10 +143,15 @@ const st = HUFF.build('AAAAAAAABBBBCCD', { mode: 'chars' }).stats;
 if (st.asciiBits !== 120 || st.fixedBits !== 30 || st.huffmanBits !== 25) fail('char stats', JSON.stringify(st));
 const ws = HUFF.build('go go go stop').stats;
 if (ws.symbols !== 4 || ws.distinct !== 2 || ws.characters !== 13 || ws.asciiBits !== 104 || ws.huffmanBits !== 4 || ws.fixedBits !== 4) fail('word stats', JSON.stringify(ws));
-for (const ex of HUFF.EXAMPLES) {
+const ROUND_TRIP = [
+  ['Twinkle, twinkle, little star,\nHow I wonder what you are!', true],
+  ['Mary had a little lamb,\nLittle lamb, little lamb,', true],
+  ['T H I S SPACE M E S S A G E SPACE H A S SPACE B E E N SPACE C O M P R E S S E D !', false],
+];
+for (const [text, simplify] of ROUND_TRIP) {
   for (const mode of ['words', 'chars']) {
-    const r = HUFF.build(ex.text, { mode, simplify: ex.simplify });
-    if (HUFF.decode(r.tree, r.bits, r.separator) !== r.original) fail(`example ${ex.name} (${mode})`, 'round trip');
+    const r = HUFF.build(text, { mode, simplify });
+    if (HUFF.decode(r.tree, r.bits, r.separator) !== r.original) fail(`round trip ${short(text)} (${mode})`, 'round trip');
   }
 }
 console.log(failures ? `\n${failures} FAILED` : `\nall ${compared} comparisons with the Python programs and the extra checks passed`);
