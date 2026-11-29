@@ -1,15 +1,16 @@
 name: Test and publish
-# Tests the converter (every example both ways, the generated Python is run),
-# checks the page in Chromium, then publishes the site to the gh-pages branch
-# (served at https://mr-douglas.github.io/igcse-pseudocode/).
+# Tests the pseudocode converter (every example both ways, the generated Python is run) and the
+# Huffman coding tool (compared with huffman/huffman_coding.py), checks the pages in Chromium, then
+# publishes the site to the gh-pages branch (pushes to main only).
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: publish
+  group: publish-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   publish:
@@ -19,11 +20,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Converter tests
+      - name: Converter and Huffman tests
         run: |
           mkdir -p "$RUNNER_TEMP/results"
+          set -o pipefail
           node test/run.js | tee "$RUNNER_TEMP/results/tests.txt"
           node test/fuzz.js | tee -a "$RUNNER_TEMP/results/tests.txt"
+          node test/huffman.js | tee -a "$RUNNER_TEMP/results/tests.txt"
       - name: Browser test
         run: |
           npm install --silent --prefix "$RUNNER_TEMP/pw" playwright
@@ -32,10 +35,11 @@ jobs:
           sleep 1
           NODE_PATH="$RUNNER_TEMP/pw/node_modules" OUT="$RUNNER_TEMP/results" node test/browser.cjs
       - name: Publish to gh-pages
+        if: github.event_name != 'pull_request'
         run: |
           site="$RUNNER_TEMP/site"
           mkdir -p "$site"
-          cp -r index.html style.css js .nojekyll "$site/"
+          cp -r index.html style.css js pseudocode huffman .nojekyll "$site/"
           cd "$site"
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"
@@ -44,20 +48,23 @@ jobs:
           git commit -qm "Publish ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
       - name: Check the live site
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         run: |
+          # Works under any repository name (https://<owner>.github.io/<repo>/).
+          live="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
           for i in $(seq 1 30); do
-            code=$(curl -s -o "$RUNNER_TEMP/results/live.html" -w '%{http_code}' https://mr-douglas.github.io/igcse-pseudocode/js/convert.js || true)
+            code=$(curl -s -o "$RUNNER_TEMP/results/live.html" -w '%{http_code}' "$live/js/huffman.js" || true)
             echo "attempt $i: $code"
             [ "$code" = "200" ] && break
             sleep 20
           done
-          echo "$code" > "$RUNNER_TEMP/results/live-status.txt"
+          echo "$live $code" > "$RUNNER_TEMP/results/live-status.txt"
           curl -s https://api.github.com/repos/${GITHUB_REPOSITORY}/pages -H "Authorization: Bearer ${{ github.token }}" > "$RUNNER_TEMP/results/pages-api.json" || true
       - name: Save results to the ci-results branch
         if: always()
         run: |
           cd "$RUNNER_TEMP/results"
+          echo "${{ github.event_name }} ${GITHUB_SHA} ${{ github.head_ref }}" > run.txt
           git init -q -b ci-results
           git config user.name "github-actions[bot]"
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
