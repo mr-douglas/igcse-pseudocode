@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huffman Coding: Mystery Song</title>
+<meta name="description" content="Decode a mystery song using its Huffman tree and compressed bits.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <div>
+    <a class="home" href="./">← Huffman coding</a>
+    <h1>Mystery Song</h1>
+    <p>Here are the Huffman tree and the compressed bits of a song. Follow the bits through the tree to find out which song it is. Hover over the bits to check a word.</p>
+  </div>
+  <div class="tools">
+    <label>Song <select id="song" aria-label="Song number"></select></label>
+    <button id="random" type="button">🎲 Random</button>
+  </div>
+</header>
+
+<main class="huffman mystery">
+  <section class="pane wide">
+    <div class="bar">
+      <h2>Compressed</h2>
+      <span class="hint" id="bit-count"></span>
+      <label class="hint"><input type="checkbox" id="spaces" checked> Gap between words</label>
+    </div>
+    <pre class="bits" id="bits"></pre>
+  </section>
+
+  <section class="pane wide">
+    <div class="bar"><h2>The Huffman tree</h2></div>
+    <div class="tree-scroll"><svg id="tree" class="mystery-tree" role="img" aria-label="Huffman tree"></svg></div>
+  </section>
+</main>
+
+<footer>Everything runs in your browser; nothing is uploaded.</footer>
+
+<script src="../js/huffman.js"></script>
+<script src="../js/huffman-mystery.js"></script>
+</body>
+</html>

@@ -106,6 +106,54 @@ const fs = require('fs');
   }
   check('huffman: download links', (await count('a[download][href="huffman_lyrics_turtle.py"]')) === 1);
 
+  // Mystery song: only the tree and bits, the song chosen by number
+  await page.goto(new URL('huffman/', base).href);
+  await page.click('a[href="mystery.html"]');
+  await page.waitForTimeout(400);
+  const names = await page.evaluate(() => HUFF.EXAMPLES.map((e) => e.name));
+  const opts = await page.$$eval('#song option', (os) => os.map((o) => o.textContent));
+  check('mystery: songs listed by number only', opts.length === names.length && opts.every((t, i) => t === `Song ${i + 1}`), opts);
+  await page.goto(new URL('huffman/mystery.html?song=4', base).href);
+  await page.waitForTimeout(400);
+  const body = await page.textContent('body') + await page.title();
+  check('mystery: ?song=4 picks song 4', (await page.inputValue('#song')) === '4');
+  check('mystery: song name, lyrics, table and stats hidden', names.every((n) => !body.includes(n)) && !(await page.$('textarea, table'))
+    && !body.includes('little lamb') && !body.includes('LITTLE LAMB'));
+  const expect = await page.evaluate(() => { const r = HUFF.build(HUFF.EXAMPLES[3].text); return { bits: r.bits, n: r.symbols.length, words: r.symbols, codes: r.symbols.map((s) => r.codes.get(s)), leaves: r.leaves.length }; });
+  const shown = await page.textContent('#bits');
+  check('mystery: bits match the song', shown.replace(/ /g, '') === expect.bits && (await count('#bits .seg')) === expect.n, shown);
+  check('mystery: tree drawn', (await count('#tree text.word')) === expect.leaves && (await count('#tree circle')) === expect.leaves * 2 - 1);
+  const idx = expect.codes.findIndex((c) => c.includes('0') && c.includes('1'));
+  await page.hover(`#bits .seg:nth-of-type(${idx + 1})`);
+  const lit = await page.evaluate(() => {
+    const seg = document.querySelector('#bits .seg.lit');
+    const colours = [...seg.children].map((s) => [s.textContent, getComputedStyle(s).color, getComputedStyle(s).fontWeight]);
+    const edges = [...document.querySelectorAll('#tree .edge.lit')].map((g) => [g.querySelector('text').textContent,
+      getComputedStyle(g.querySelector('line')).stroke, getComputedStyle(g.querySelector('line')).strokeWidth]);
+    const words = [...document.querySelectorAll('#tree .leaf.lit text.word')].map((t) => [t.textContent, getComputedStyle(t).fontWeight]);
+    const plain = getComputedStyle(document.querySelector('#tree .leaf:not(.lit) text.word')).fontWeight;
+    return { segs: document.querySelectorAll('#bits .seg.lit').length, colours, edges, words, plain };
+  });
+  const code = expect.codes[idx];
+  const colourOf = (b) => (b === '0' ? 'rgb(0, 0, 204)' : 'rgb(204, 0, 0)');
+  check('mystery: hovered bits bold, 0 blue and 1 red', lit.segs === 1 && lit.colours.map((c) => c[0]).join('') === code
+    && lit.colours.every(([b, col, w]) => col === colourOf(b) && Number(w) >= 700), lit.colours);
+  check('mystery: branches for those bits coloured and thicker', lit.edges.length === code.length
+    && lit.edges.map((e) => e[0]).sort().join('') === code.split('').sort().join('')
+    && lit.edges.every(([b, stroke, w]) => stroke === colourOf(b) && parseFloat(w) === 4), lit.edges);
+  check('mystery: the word is bold', lit.words.length === 1 && lit.words[0][0] === expect.words[idx] && Number(lit.words[0][1]) >= 700 && Number(lit.plain) < 700, [lit.words, lit.plain]);
+  await page.screenshot({ path: `${out}/mystery.png`, fullPage: true });
+  await page.mouse.move(5, 5);
+  check('mystery: highlight clears', (await count('#tree .lit, #bits .lit')) === 0);
+  await page.uncheck('#spaces');
+  check('mystery: bits without gaps', (await page.textContent('#bits')) === expect.bits);
+  await page.click('#random');
+  check('mystery: random picks another song', (await page.inputValue('#song')) !== '4' && page.url().includes('song=' + (await page.inputValue('#song'))));
+  await page.selectOption('#song', '6');
+  check('mystery: choosing a number', (await page.textContent('#bits')).length > 0 && page.url().endsWith('song=6'));
+  await page.goto(base);
+  check('home page links to the mystery song', (await count('a.card[href="huffman/mystery.html"]')) === 1);
+
   check('no page errors', !errors.length, errors.join('\n'));
   fs.writeFileSync(`${out}/browser.json`, JSON.stringify(checks, null, 2));
   console.log(JSON.stringify(checks, null, 2));

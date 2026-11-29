@@ -2,6 +2,7 @@
   --bg: #f4f6fb; --panel: #fff; --ink: #1d2433; --muted: #5d6678; --line: #d8dde8;
   --accent: #2f5fd0; --err: #b42318; --errbg: #fdecea; --warn: #8a5a00; --warnbg: #fff6e0;
   --mono: "Courier New", Consolas, "Liberation Mono", monospace;
+  --zero: #0000CC; --one: #CC0000;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #12151c; --panel: #1b202a; --ink: #e6e9ef; --muted: #9aa3b5; --line: #2e3544;
@@ -94,3 +95,20 @@ main.huffman .wide { grid-column: 1 / -1; }
 .number summary { cursor: pointer; color: var(--muted); }
 .number .bits { padding: 6px 0; }
 .bits { margin: 0; padding: 10px 14px; font: 14px/1.6 var(--mono); white-space: pre-wrap; word-break: break-all; max-height: 40vh; overflow: auto; }
+
+/* Huffman mystery song: hover over the bits to see the word they encode */
+.mystery .bits { max-height: 30vh; }
+.mystery .seg { cursor: default; border-radius: 3px; outline: none; }
+.mystery .seg.lit { font-weight: 700; background: var(--bg); }
+.mystery .seg.lit .z { color: var(--zero); }
+.mystery .seg.lit .o { color: var(--one); }
+#tree.mystery-tree text.word { font-weight: 400; }
+#tree.mystery-tree .leaf.lit text.word { font-weight: 700; }
+#tree.mystery-tree .edge.lit line { stroke-width: 4; }
+#tree.mystery-tree .edge.b0.lit line { stroke: var(--zero); }
+#tree.mystery-tree .edge.b1.lit line { stroke: var(--one); }
+#tree.mystery-tree .edge.lit text.bit { font-weight: 700; font-size: 13px; }
+#tree.mystery-tree .edge.b0.lit text.bit { fill: var(--zero); }
+#tree.mystery-tree .edge.b1.lit text.bit { fill: var(--one); }
+a.button { color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; text-decoration: none; }
+a.button:hover { border-color: var(--accent); }
