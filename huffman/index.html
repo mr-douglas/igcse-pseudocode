@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huffman Coding</title>
+<meta name="description" content="See how Huffman coding compresses text: character frequencies, the Huffman tree being built step by step, the codes and the compressed bits.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <div>
+    <a class="home" href="../">← All resources</a>
+    <h1>Huffman Coding</h1>
+    <p>Type or paste some text, such as the lyrics of your favourite song, and see how Huffman coding gives common characters short codes and rare characters long ones.</p>
+  </div>
+  <div class="tools">
+    <label>Example
+      <select id="examples"><option value="">Choose an example…</option></select>
+    </label>
+    <button id="clear" type="button">Clear</button>
+  </div>
+</header>
+
+<main class="huffman">
+  <section class="pane">
+    <div class="bar"><h2>Text</h2><span class="hint" id="char-count"></span></div>
+    <textarea id="text" class="text-input" spellcheck="false" aria-label="Text to compress" placeholder="Paste some song lyrics here…"></textarea>
+  </section>
+
+  <section class="pane">
+    <div class="bar"><h2>How much smaller?</h2></div>
+    <table class="stats" id="stats" aria-live="polite"></table>
+    <div class="bar"><h2>Characters and codes</h2><span class="hint">Hover over a row to see its path in the tree</span></div>
+    <div class="table-scroll">
+      <table class="codes" id="codes">
+        <thead><tr><th>Character</th><th>Frequency</th><th>Huffman code</th><th>Code length</th><th>Bits used</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pane wide">
+    <div class="bar">
+      <h2>Building the tree</h2>
+      <button type="button" id="first" title="First step">⏮</button>
+      <button type="button" id="prev" title="Previous step">◀</button>
+      <input type="range" id="step" min="0" max="0" value="0" aria-label="Step">
+      <button type="button" id="next" title="Next step">▶</button>
+      <button type="button" id="last" title="Finished tree">⏭</button>
+    </div>
+    <p class="step-text" id="step-text" aria-live="polite"></p>
+    <div class="tree-scroll"><svg id="tree" role="img" aria-label="Huffman tree"></svg></div>
+  </section>
+
+  <section class="pane wide">
+    <div class="bar">
+      <h2>Compressed bits</h2>
+      <label class="hint"><input type="checkbox" id="spaces" checked> Space between characters</label>
+      <button type="button" id="copy-bits">Copy</button>
+    </div>
+    <pre class="bits" id="bits"></pre>
+    <p class="step-text" id="decoded"></p>
+  </section>
+</main>
+
+<details class="reference">
+  <summary>How does it work?</summary>
+  <ol>
+    <li>Count how many times each character appears (its <em>frequency</em>).</li>
+    <li>Put the characters in order, least frequent first. Each one starts as a tree with a single node.</li>
+    <li>Take the two trees with the smallest frequencies and join them under a new node. The new node's frequency is the two added together. The first tree goes on the left (<code>0</code>) and the second on the right (<code>1</code>).</li>
+    <li>Put the new tree back in order and repeat until there is only one tree left.</li>
+    <li>A character's code is the path from the top of the tree down to it: <code>0</code> for each step left and <code>1</code> for each step right.</li>
+  </ol>
+  <p>Common characters end up near the top of the tree, so they get short codes. No code is the start of another code, so the bits can be decoded without any separators. Huffman coding is <strong>lossless</strong>: decoding gives back exactly the original text. To decode, the receiver also needs the tree (or the table of codes), which this page doesn't count.</p>
+  <p>When two trees have the same frequency, they are ordered by character (as in Python), and a newly joined tree goes in front of any tree with the same frequency. Other tools may break ties differently: their codes can differ but the total number of bits will be the same.</p>
+  <p>This page follows the steps of the Python program <a href="huffman_coding.py" download>huffman_coding.py</a>. Run it and type a line of text at the prompt.</p>
+</details>
+
+<footer>Everything runs in your browser; nothing is uploaded.</footer>
+
+<script src="../js/huffman.js"></script>
+<script src="../js/huffman-app.js"></script>
+</body>
+</html>
