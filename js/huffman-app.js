@@ -183,13 +183,15 @@
   });
 
   (async () => {
+    // Opened from a folder: the browser would block reading texts.json (and log an error), so
+    // don't try; ask for the file instead.
+    if (location.protocol === 'file:') { $('local').hidden = false; return; }
     let data;
     try {
       const res = await fetch('texts.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error(`texts.json: ${res.status}`);
       data = await res.json();
     } catch (e) {
-      if (location.protocol === 'file:') { $('local').hidden = false; return; }
       problem(`Couldn't load the texts (${e.message}).`);
       return;
     }
