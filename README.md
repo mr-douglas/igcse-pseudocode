@@ -30,16 +30,23 @@ Python with no pseudocode equivalent is flagged rather than guessed. When Python
 
 ## Huffman Coding
 
-Paste some text (song lyrics work well) to see:
+Paste the lyrics of a song to see:
 
-- each character's frequency, Huffman code and the number of bits it uses;
-- the size as ASCII, as a fixed-length code and as Huffman code;
-- the Huffman tree being built step by step (hover over a character to see its path);
-- the compressed bits, and a check that decoding them gives back the original text.
+- each word's frequency, Huffman code and the number of bits it uses;
+- the size as ASCII, as a same-length code and as Huffman code;
+- the Huffman tree, drawn like the turtle program (root on the left, words in code order on the right),
+  either built step by step or drawn one word at a time; hover over a word to see its path;
+- the compressed bits, the same bits as one number, and a check that decoding gives back the same words.
 
-It follows the same steps as the Python program [`huffman/huffman_coding.py`](huffman/huffman_coding.py),
-which students can download from the page. `test/huffman.js` runs that program and checks that every
-character gets exactly the same code.
+It follows the Python program [`huffman/huffman_lyrics_turtle.py`](huffman/huffman_lyrics_turtle.py), which
+compresses song lyrics word by word and draws the tree with turtle. **Characters** mode follows
+[`huffman/huffman_coding.py`](huffman/huffman_coding.py) instead. Students can download both from the page.
+The built-in examples are traditional songs that are out of copyright; students can paste in their own
+favourites (nothing is uploaded or stored anywhere except their own browser).
+
+`test/huffman.js` runs both Python programs and checks that every word or character gets exactly the same
+code, that the bits, number and decoded text match, and that the web drawing puts every node exactly where the
+turtle program draws it.
 
 ## Files
 
@@ -51,7 +58,7 @@ character gets exactly the same code.
 - `js/convert.js` – type inference and the two conversions
 - `js/examples.js` – examples based on the syllabus guide
 - `js/app.js` – converter page behaviour
-- `huffman/index.html`, `js/huffman.js` (the algorithm), `js/huffman-app.js` (page behaviour), `huffman/huffman_coding.py` (the original Python program)
-- `test/` – `node test/run.js` converts every example both ways, checks round trips and runs the generated Python; `node test/fuzz.js` converts every prefix of every example (as if being typed); `node test/huffman.js` compares the Huffman tool with the Python program; `test/browser.cjs` is the Chromium check used in CI.
+- `huffman/index.html`, `js/huffman.js` (the algorithm), `js/huffman-app.js` (page behaviour), `huffman/huffman_lyrics_turtle.py` and `huffman/huffman_coding.py` (the Python programs)
+- `test/` – `node test/run.js` converts every example both ways, checks round trips and runs the generated Python; `node test/fuzz.js` converts every prefix of every example (as if being typed); `node test/huffman.js` compares the Huffman tool with the Python programs; `test/browser.cjs` is the Chromium check used in CI.
 
 Pushing to `main` runs the tests and publishes the site to the `gh-pages` branch. Pull requests run the tests without publishing.
