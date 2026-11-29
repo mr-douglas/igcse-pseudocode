@@ -1,6 +1,5 @@
-// Huffman coding, following the same steps as the Python programs in huffman/:
-//  1. split the text into symbols (words, as in huffman_lyrics_turtle.py, or characters,
-//     as in huffman_coding.py) and count how often each one appears;
+// Huffman coding, following the same steps as the Python programs in tools/huffman/:
+//  1. split the text into symbols (words or characters) and count how often each one appears;
 //  2. sort them by frequency (words: ties stay in the order they first appear;
 //     characters: ties are ordered by character, like sorting (frequency, character) in Python);
 //  3. repeatedly join the first two nodes into a new node (first = left/0, second = right/1)
@@ -12,8 +11,8 @@
   // Python compares one-character strings by code point, so ties are broken the same way here.
   function compareChars(a, b) { return a.codePointAt(0) - b.codePointAt(0); }
 
-  // Capitals and punctuation make "Never" and "never," different words, so by default they are
-  // removed first (the lyrics in the Python program are already in capitals with no punctuation).
+  // Capitals and punctuation make "The" and "the," different words, so by default they are
+  // removed first.
   function simplifyText(text) {
     return text.toUpperCase().replace(/[\u2018\u2019]/g, "'").replace(/[^\p{L}\p{N}'\s]+/gu, ' ');
   }
@@ -140,17 +139,7 @@
     return '';
   }
 
-  // Traditional songs that are out of copyright. Students can paste in their own favourites.
-  const EXAMPLES = [
-    { name: 'Twinkle, Twinkle, Little Star', text: 'Twinkle, twinkle, little star,\nHow I wonder what you are!\nUp above the world so high,\nLike a diamond in the sky.\nTwinkle, twinkle, little star,\nHow I wonder what you are!' },
-    { name: 'Row, Row, Row Your Boat', text: 'Row, row, row your boat,\nGently down the stream.\nMerrily, merrily, merrily, merrily,\nLife is but a dream.\nRow, row, row your boat,\nGently down the stream.\nMerrily, merrily, merrily, merrily,\nLife is but a dream.' },
-    { name: 'Old MacDonald Had a Farm', text: 'Old MacDonald had a farm, E-I-E-I-O,\nAnd on that farm he had a cow, E-I-E-I-O,\nWith a moo moo here and a moo moo there,\nHere a moo, there a moo, everywhere a moo moo,\nOld MacDonald had a farm, E-I-E-I-O.' },
-    { name: 'Mary Had a Little Lamb', text: 'Mary had a little lamb,\nLittle lamb, little lamb,\nMary had a little lamb,\nIts fleece was white as snow.' },
-    { name: 'Ten Green Bottles', text: "Ten green bottles hanging on the wall,\nTen green bottles hanging on the wall,\nAnd if one green bottle should accidentally fall,\nThere'll be nine green bottles hanging on the wall." },
-    { name: 'A secret message (one letter at a time)', text: 'T H I S SPACE M E S S A G E SPACE H A S SPACE B E E N SPACE C O M P R E S S E D !', simplify: false },
-  ];
-
-  const HUFF = { build, decode, asNumber, layout, label, describe, compareChars, simplifyText, EXAMPLES };
+  const HUFF = { build, decode, asNumber, layout, label, describe, compareChars, simplifyText };
   root.HUFF = HUFF;
   if (typeof module !== 'undefined' && module.exports) module.exports = HUFF;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
